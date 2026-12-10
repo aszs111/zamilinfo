@@ -306,7 +306,8 @@ const NTH=[],NM='poster',NT={ok:false,paint(){},fit(){},draw(){}};
 /* ---------- العدسة المكبرة ---------- */
 function initLoupe(){const st=$('.stage'),lp=document.createElement('div');lp.className='loupe';lp.innerHTML='<div class="lin"></div><div class="lname"></div><button type="button" class="lx" aria-label="إغلاق العدسة">×</button><div class="lhint">المس للتكبير هنا</div>';st.appendChild(lp);
  const SZ=()=>Math.round(Math.min(340,Math.max(240,st.clientWidth*.66)));const MAG=4.2;let LV=null,tm=0,on=false,pin=false,sp=null,pid=null,cur=null,ld=null;
- const mk=()=>{if(LV)return;LV=OpenSeadragon({element:lp.firstChild,tileSources:V.world.getItemAt(0).source,showNavigationControl:false,mouseNavEnabled:false,animationTime:0,blendTime:0,immediateRender:true,maxZoomPixelRatio:1.6,maxImageCacheCount:24,imageLoaderLimit:2,visibilityRatio:0,minZoomImageRatio:0,constrainDuringPan:false})};
+ const sync=()=>{if(!LV)return;LV.clearOverlays();for(const o of overlays)if(o.r){const d=document.createElement('div');d.className=o.el.className;LV.addOverlay({element:d,location:o.r})}};
+ const mk=()=>{if(LV){sync();return}LV=OpenSeadragon({element:lp.firstChild,tileSources:V.world.getItemAt(0).source,showNavigationControl:false,mouseNavEnabled:false,animationTime:0,blendTime:0,immediateRender:true,maxZoomPixelRatio:1.6,maxImageCacheCount:24,imageLoaderLimit:2,visibilityRatio:0,minZoomImageRatio:0,constrainDuringPan:false});LV.addOnceHandler('open',sync)};
  const rel=e=>{const r=st.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top]};
  const zl=z=>Math.min(V.viewport.getZoom()*(st.clientWidth/z)*MAG,(IW/z)*1.15);
  function place(x,y){const z=SZ();lp.style.width=lp.style.height=z+'px';let lx=x-z/2,ly=y-z-46;if(ly<4)ly=Math.min(y+46,st.clientHeight-z-4);lx=Math.max(4,Math.min(st.clientWidth-z-4,lx));ly=Math.max(4,ly);lp.style.left=lx+'px';lp.style.top=ly+'px'}
@@ -336,7 +337,7 @@ function initLoupe(){const st=$('.stage'),lp=document.createElement('div');lp.cl
 let V=null;const overlays=[];
 const vRect=p=>{const w=Math.max(p.w,.008)*1.1,h=Math.max(p.h,.0032)*1.25;return new OpenSeadragon.Rect(p.x-w/2,(p.y-h/2)*IH/IW,w,h*IH/IW)};
 function clearOv(kind){for(let i=NTH.length-1;i>=0;i--)if(!kind||NTH[i].k===kind)NTH.splice(i,1);for(let i=overlays.length-1;i>=0;i--)if(!kind||overlays[i].k===kind){V.removeOverlay(overlays[i].el);overlays.splice(i,1)}$('#clrHl').hidden=!NTH.length;NT.paint()}
-function mark(ids,kind){for(const id of ids)NTH.push({id,k:kind});$('#clrHl').hidden=!NTH.length;NT.paint();if(!V)return;for(const id of ids){const p=P.get(id);if(!p||p.x<0)continue;const el=document.createElement('div');el.className='hit '+kind;V.addOverlay({element:el,location:vRect(p)});overlays.push({el,k:kind})}$('#clrHl').hidden=!overlays.length}
+function mark(ids,kind){for(const id of ids)NTH.push({id,k:kind});$('#clrHl').hidden=!NTH.length;NT.paint();if(!V)return;for(const id of ids){const p=P.get(id);if(!p||p.x<0)continue;const el=document.createElement('div');el.className='hit '+kind;const r=vRect(p);V.addOverlay({element:el,location:r});overlays.push({el,k:kind,r})}$('#clrHl').hidden=!overlays.length}
 function fit(ids,maxZoomFrac=.06){if(NM==='draw'&&NT.ok)return NT.fit(ids);const pts=ids.map(i=>P.get(i)).filter(p=>p&&p.x>=0);if(!pts.length||!V)return;
  let x0=Math.min(...pts.map(p=>p.x)),x1=Math.max(...pts.map(p=>p.x)),y0=Math.min(...pts.map(p=>p.y)),y1=Math.max(...pts.map(p=>p.y));
  const padX=Math.max(maxZoomFrac,(x1-x0)*.15),padY=Math.max(maxZoomFrac*IW/IH,(y1-y0)*.15);
