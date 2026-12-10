@@ -252,6 +252,8 @@ details.sg{border-top:1px solid var(--line);padding:4px 0}details.sg summary{cur
 .loupe .lx{position:absolute;top:4%;left:50%;margin-left:-20px;width:40px;height:40px;border-radius:50%;border:0;background:rgba(20,40,20,.85);color:#fff;font-size:26px;line-height:1;display:none;z-index:2}.loupe.pin .lx{display:block}
 .loupe .lhint{position:absolute;top:calc(4% + 46px);left:50%;transform:translateX(-50%);background:rgba(255,255,255,.88);color:#1e3a1e;font-size:14px;padding:0 9px;border-radius:9px;display:none;white-space:nowrap}.loupe.pin .lhint{display:block}.loupe .lin{position:absolute;inset:0}
 .loupe .lname{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);background:rgba(20,40,20,.82);color:#fff;font-size:15px;padding:1px 10px;border-radius:10px;white-space:nowrap;max-width:92%;overflow:hidden;text-overflow:ellipsis}
+.kbtn{font:inherit;text-align:start;cursor:pointer;color:inherit}.kbtn.sel,.amat td.sel{outline:3px solid var(--leaf2);outline-offset:-3px}.amat .lnk{font-weight:700;color:var(--leaf2);text-decoration:none;font-size:19px;width:100%}
+.aflab{font-size:19px;margin:6px 0;color:var(--leaf2)}
 .afil{display:flex;flex-direction:column;gap:8px;margin:10px 0}.afil input,.aaddf input{font:inherit;font-size:20px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);width:100%}
 .amat{border-collapse:collapse;margin:6px 0 12px;font-size:18px;background:var(--card);border-radius:12px;overflow:hidden}.amat caption{text-align:start;color:var(--mute);font-size:16px;padding-bottom:4px}.amat th,.amat td{border:1px solid var(--line);padding:4px 10px;text-align:center}.amat td.dg{background:rgba(120,170,80,.12)}.amat td.n{font-weight:700;color:var(--leaf2)}
 .ev.arh .t{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.amp{color:var(--mute)}.lnk{background:none;border:0;color:var(--leaf2);font:inherit;text-decoration:underline;cursor:pointer;padding:0}
@@ -670,19 +672,24 @@ function kin(hId,wId){const A=chain(P.get(hId)),B=chain(P.get(wId)),ia=new Map(A
  return {t:L[da+','+db]||'قرابة بعيدة',lca:A[da],da,db}}
 let aF='all';
 function renderArh(){const L=MARR(),BR4=['السليم','الزامل','المنصور','الروق'];const same=L.filter(m=>P.get(m.h).b===P.get(m.w).b).length;
- $('#akpis').innerHTML=[[L.length,'زواجًا من داخل الأسرة'],[same,'داخل الفرع نفسه'],[L.length-same,'بين فرعين'],[L.filter(m=>kin(m.h,m.w).t==='بنت عمه').length,'زواج بنت العم']].map(([n,t])=>`<div class="kpi"><b>${ar(n)}</b><span>${t}</span></div>`).join('');
+ $('#akpis').innerHTML=[[L.length,'زواجًا من داخل الأسرة','all'],[same,'داخل الفرع نفسه','same'],[L.length-same,'بين فرعين','cross'],[L.filter(m=>kin(m.h,m.w).t==='بنت عمه').length,'زواج بنت العم','cousin']].map(([n,t,f])=>`<button class="kpi kbtn${aF===f?' sel':''}" data-af="${f}"><b>${ar(n)}</b><span>${t}</span></button>`).join('');
+ const go=f=>{aF=f;$('#aq').value='';renderArh();$('#alist').scrollIntoView({behavior:'smooth',block:'start'})};
+ $('#akpis').querySelectorAll('[data-af]').forEach(b=>b.onclick=()=>go(b.dataset.af));
  const mx={};L.forEach(m=>{const k=P.get(m.h).b+'|'+P.get(m.w).b;mx[k]=(mx[k]||0)+1});
- $('#amat').innerHTML=`<table class="amat"><caption>فرع الزوج ← فرع الزوجة</caption><tr><th></th>${BR4.map(b=>`<th>${b}</th>`).join('')}</tr>${BR4.map(a=>`<tr><th>${a}</th>${BR4.map(b=>{const n=mx[a+'|'+b]||0;return `<td class="${a===b?'dg':''}${n?' n':''}">${n?ar(n):'·'}</td>`}).join('')}</tr>`).join('')}</table>`;
+ $('#amat').innerHTML=`<table class="amat"><caption>فرع الزوج ← فرع الزوجة</caption><tr><th></th>${BR4.map(b=>`<th>${b}</th>`).join('')}</tr>${BR4.map(a=>`<tr><th>${a}</th>${BR4.map(b=>{const n=mx[a+'|'+b]||0;return n?`<td class="${a===b?'dg':''} n${aF==='p:'+a+'|'+b?' sel':''}"><button class="lnk" data-af="p:${a}|${b}">${ar(n)}</button></td>`:`<td class="${a===b?'dg':''}">·</td>`}).join('')}</tr>`).join('')}</table>`;
+ $('#amat').querySelectorAll('[data-af]').forEach(b=>b.onclick=()=>go(b.dataset.af));
  const F=[['all','الكل'],['same','داخل الفرع'],['cross','بين فرعين'],...BR4.map(b=>[b,b])];
  $('#afilter').innerHTML=F.map(([k,t])=>`<button class="btn" data-f="${k}" aria-pressed="${aF===k}">${t}</button>`).join('');
  $('#afilter').querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{aF=b.dataset.f;renderArh()});
  const q=toks($('#aq').value||'');
- const l=L.filter(m=>{const h=P.get(m.h),w=P.get(m.w);if(aF==='same'&&h.b!==w.b)return false;if(aF==='cross'&&h.b===w.b)return false;if(BR4.includes(aF)&&h.b!==aF&&w.b!==aF)return false;
+ const l=L.filter(m=>{const h=P.get(m.h),w=P.get(m.w);if(aF==='same'&&h.b!==w.b)return false;if(aF==='cross'&&h.b===w.b)return false;if(BR4.includes(aF)&&h.b!==aF&&w.b!==aF)return false;if(aF==='cousin'&&kin(m.h,m.w).t!=='بنت عمه')return false;if(aF.startsWith('p:')&&aF!=='p:'+h.b+'|'+w.b)return false;
    if(q.length){const t=[...chain(h,6),...chain(w,6)].map(x=>x.cn).concat([strip(norm(h.b)),strip(norm(w.b))]);if(!q.every(k=>t.some(c=>c===k||c.startsWith(k))))return false}return true}).sort((a,b)=>P.get(b.h).g-P.get(a.h).g||nasab(P.get(a.h),3).localeCompare(nasab(P.get(b.h),3),'ar'));
- $('#alist').innerHTML=l.map(m=>{const h=P.get(m.h),w=P.get(m.w),k=kin(m.h,m.w);return `<div class="ev arh"><div class="t">${pill(h)} <span class="amp">و</span> ${pill(w)}</div>
+ const lab={all:'',same:'داخل الفرع نفسه',cross:'بين فرعين',cousin:'زواج بنت العم'}[aF]??(aF.startsWith('p:')?'زوج من '+aF.slice(2).split('|')[0]+' وزوجة من '+aF.slice(2).split('|')[1]:aF);
+ $('#alist').innerHTML=(lab?`<div class="aflab">${esc(lab)}: ${ar(l.length)} <button class="lnk" id="afclr">عرض الكل</button></div>`:'')+l.map(m=>{const h=P.get(m.h),w=P.get(m.w),k=kin(m.h,m.w);return `<div class="ev arh"><div class="t">${pill(h)} <span class="amp">و</span> ${pill(w)}</div>
   <div class="em">${esc(nasab(h,4))} ${h.b} · ${esc(nasab(w,4))} ${w.b}</div>
   <div class="em"><b>${k.t}</b>${k.lca?` — يلتقيان عند ${esc(nasab(k.lca,3))}، ${k.da===k.db?`على بعد ${ar(k.da)} أجيال من كليهما`:`هو على بعد ${ar(k.da)} أجيال وهي ${ar(k.db)}`}`:''}</div>
   <div class="em">${m.src.map(x=>x.u?`<a href="${esc(x.u)}" target="_blank" rel="noopener">${x.t} ↗</a>`:x.t).join(' · ')} · <button class="lnk" data-pair="${m.h},${m.w}">على الشجرة</button>${m.src.some(x=>x.t==='ربطتَه أنت')?` · <button class="lnk" data-del="${m.h},${m.w}">إلغاء الربط</button>`:''}</div></div>`}).join('')||'<p class="note">لا نتائج.</p>';
+ $('#afclr')&&($('#afclr').onclick=()=>{aF='all';renderArh()});
  $('#alist').querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>show(+b.dataset.id));
  $('#alist').querySelectorAll('[data-pair]').forEach(b=>b.onclick=()=>{const ids=b.dataset.pair.split(',').map(Number);tab('poster');whenV(()=>{clearOv();mark(ids,'pulse');fit(ids,.05)})});
  $('#alist').querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{const [h,w]=b.dataset.del.split(',').map(Number);const o=ed[h]||{};o.wives=(o.wives||[]).filter(x=>x!==w);ed[h]=o;save();renderArh()});
