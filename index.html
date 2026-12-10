@@ -106,6 +106,7 @@ button{cursor:pointer}
    <button role="tab" data-v="houses" aria-selected="false">البيوت</button>
    <button role="tab" data-v="stats" aria-selected="false">الإحصاءات</button>
    <button role="tab" data-v="cal" aria-selected="false">المناسبات</button>
+   <button role="tab" data-v="arh" aria-selected="false">الأرحام</button>
   </nav>
  </div>
 </header>
@@ -205,6 +206,18 @@ details.sg{border-top:1px solid var(--line);padding:4px 0}details.sg summary{cur
   <div class="sgrid" id="sgrid"></div>
   <p class="note">الأعداد من سجل الأسرة، وبيانات التعليم والإقامة والميلاد من دليل 1433هـ لمن رُبط به فقط.</p>
  </section>
+ <section class="view" id="v-arh">
+  <div class="kpis" id="akpis"></div>
+  <div id="amat"></div>
+  <div class="afil"><input id="aq" placeholder="ابحث باسم الزوج أو الزوجة" autocomplete="off"><div class="sfilter" id="afilter"></div></div>
+  <div id="alist"></div>
+  <details class="blk" id="arev"><summary></summary><div id="arevb"></div></details>
+  <details class="blk" id="aadd"><summary>إضافة زواج من داخل الأسرة</summary>
+   <div class="aaddf"><label>الزوج<input id="ah" placeholder="الاسم ثم الأب ثم الجد" autocomplete="off"></label><div class="asug" id="ahs"></div>
+   <label>الزوجة<input id="aw" placeholder="الاسم ثم الأب ثم الجد" autocomplete="off"></label><div class="asug" id="aws"></div>
+   <button class="btn" id="aok" disabled>ربط الزوجين</button><span class="note" id="amsg"></span></div></details>
+  <p class="note">الأرحام هنا: زواج طرفاه كلاهما من آل زامل. المصادر: دليل الأسرة (1433هـ)، وإعلانات الزواج في موقع الأسرة، وما تربطه أنت (يُحفظ على جهازك، ويُرسل مع «نسخ تعديلاتي»).</p>
+ </section>
  <section class="view" id="v-cal">
   <div class="zlinks"><a class="btn" href="https://zamil.family/monasabat/" target="_blank" rel="noopener">رزنامة الأسرة</a><a class="btn" href="https://zamil.family/mwn/" target="_blank" rel="noopener">إبلاغ عن مناسبة</a><a class="btn" href="https://zamil.family/updata-family/" target="_blank" rel="noopener">تحديث بيانات الأسرة</a><a class="btn" href="https://zamil.family/" target="_blank" rel="noopener">موقع الأسرة</a></div>
   <div class="sfilter" id="cfilter"></div>
@@ -239,6 +252,10 @@ details.sg{border-top:1px solid var(--line);padding:4px 0}details.sg summary{cur
 .loupe .lx{position:absolute;top:4%;left:50%;margin-left:-20px;width:40px;height:40px;border-radius:50%;border:0;background:rgba(20,40,20,.85);color:#fff;font-size:26px;line-height:1;display:none;z-index:2}.loupe.pin .lx{display:block}
 .loupe .lhint{position:absolute;top:calc(4% + 46px);left:50%;transform:translateX(-50%);background:rgba(255,255,255,.88);color:#1e3a1e;font-size:14px;padding:0 9px;border-radius:9px;display:none;white-space:nowrap}.loupe.pin .lhint{display:block}.loupe .lin{position:absolute;inset:0}
 .loupe .lname{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);background:rgba(20,40,20,.82);color:#fff;font-size:15px;padding:1px 10px;border-radius:10px;white-space:nowrap;max-width:92%;overflow:hidden;text-overflow:ellipsis}
+.afil{display:flex;flex-direction:column;gap:8px;margin:10px 0}.afil input,.aaddf input{font:inherit;font-size:20px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);width:100%}
+.amat{border-collapse:collapse;margin:6px 0 12px;font-size:18px;background:var(--card);border-radius:12px;overflow:hidden}.amat caption{text-align:start;color:var(--mute);font-size:16px;padding-bottom:4px}.amat th,.amat td{border:1px solid var(--line);padding:4px 10px;text-align:center}.amat td.dg{background:rgba(120,170,80,.12)}.amat td.n{font-weight:700;color:var(--leaf2)}
+.ev.arh .t{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.amp{color:var(--mute)}.lnk{background:none;border:0;color:var(--leaf2);font:inherit;text-decoration:underline;cursor:pointer;padding:0}
+.aaddf{display:flex;flex-direction:column;gap:6px;margin-top:8px}.aaddf label{display:flex;flex-direction:column;gap:4px}.asug .ri{display:flex;justify-content:space-between;width:100%;text-align:start;border:1px solid var(--line);background:var(--card);padding:6px 10px;border-radius:10px;margin:2px 0;font:inherit}
 .zlinks{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 12px}.zlinks a{text-decoration:none;color:inherit}
 .tabs{overflow-x:auto;scrollbar-width:none}.tabs button{flex:0 0 auto}@media(max-width:480px){.tabs{gap:0}.tabs button{font-size:17px;padding-inline:7px}}
 .ev{border:1px solid var(--line,#d9d2bf);border-radius:14px;padding:10px 14px;margin:8px 0;background:var(--card,#fffdf6)}
@@ -513,7 +530,7 @@ function showHouses(id){const h=P.get(id);const k=(KIDS.get(id)||[]).map(i=>P.ge
 $('#branches').addEventListener('click',e=>{const b=e.target.closest('[data-house]');if(b)showHouses(+b.dataset.house)});
 $('#houses').addEventListener('click',e=>{const b=e.target.closest('[data-hid]');if(!b)return;const id=+b.dataset.hid;(KIDS.get(id)||[]).some(i=>P.get(i).s)?showHouses(id):show(id)});
 
-function tab(v){if(v==='stats')renderStats();if(v==='cal')renderCal();document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v))}
+function tab(v){if(v==='stats')renderStats();if(v==='arh')renderArh();if(v==='cal')renderCal();document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v))}
 document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)tab(b.dataset.v)});
 
 /* ---------- relationship ---------- */
@@ -638,9 +655,50 @@ async function unlock(pw){await encP;
  for(const sl of SLOTS){try{const wk=await pwKey(clean,b64(sl.s));const raw=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(sl.i)},wk,b64(sl.c)));return [await tryKeyBytes(raw),raw]}catch(e){}}
  throw new Error('bad')}
 let HUS={},EV=[];
-function spouses(id,p){const o=new Set();if(p.s){if(GUIDE[id]&&GUIDE[id]._wife!=null)o.add(GUIDE[id]._wife);EV.forEach(e=>{if(e.gid===id&&e.bid!=null)o.add(e.bid)})}else{(HUS[id]||[]).forEach(h=>o.add(h));EV.forEach(e=>{if(e.bid===id&&e.gid!=null)o.add(e.gid)})}return [...o].filter(i=>P.has(i)).map(i=>P.get(i))}
+function spouses(id,p){const o=new Set();for(const m of MARR())if(m.h===id)o.add(m.w);else if(m.w===id)o.add(m.h);if(p.s){if(GUIDE[id]&&GUIDE[id]._wife!=null)o.add(GUIDE[id]._wife);EV.forEach(e=>{if(e.gid===id&&e.bid!=null)o.add(e.bid)})}else{(HUS[id]||[]).forEach(h=>o.add(h));EV.forEach(e=>{if(e.bid===id&&e.gid!=null)o.add(e.gid)})}return [...o].filter(i=>P.has(i)).map(i=>P.get(i))}
 function brideName(e){if(e.fid!=null&&P.has(e.fid)){const f=P.get(e.fid);return 'بنت '+nasab(f,4)+(f.b&&f.b!=='الأصل'?' '+f.b:'')}return e.bride.replace(/^كريمة\s+/,'بنت ').replace(/(^|\s)(د\.|الدكتور|الشيخ|المهندس|م\.)\s*/g,'$1').replace(/\s+/g,' ').trim()}
 function spTexts(id,p,sp){const have=new Set(sp.map(q=>q.id)),o=[];EV.forEach(e=>{if(p.s&&e.gid===id&&(e.bid==null||!have.has(e.bid)))o.push(brideName(e));if(!p.s&&e.bid===id&&(e.gid==null||!have.has(e.gid)))o.push(e.groom)});return [...new Set(o)]}
+/* ---------- الأرحام ---------- */
+function MARR(){const M=new Map(),add=(h,w,src)=>{if(h==null||w==null||!P.has(h)||!P.has(w))return;const k=h+'-'+w;if(!M.has(k))M.set(k,{h,w,src:[]});const m=M.get(k);if(!m.src.some(x=>x.t===src.t))m.src.push(src)};
+ for(const [h,g] of Object.entries(GUIDE))if(g._wife!=null)add(+h,g._wife,{t:'دليل الأسرة'});
+ for(const e of EV)if(e.gid!=null&&e.bid!=null)add(e.gid,e.bid,{t:'زواج '+(e.h.match(/\d{4}/)||[''])[0]+'هـ',u:e.url});
+ for(const [h,o] of Object.entries(ed))(o.wives||[]).forEach(w=>add(+h,w,{t:'ربطتَه أنت'}));
+ for(const [h,o] of Object.entries(ed))(o.nowives||[]).forEach(w=>M.delete(h+'-'+w));
+ return [...M.values()]}
+function kin(hId,wId){const A=chain(P.get(hId)),B=chain(P.get(wId)),ia=new Map(A.map((p,i)=>[p.id,i]));let da=-1,db=-1;for(let j=0;j<B.length;j++)if(ia.has(B[j].id)){db=j;da=ia.get(B[j].id);break}
+ if(da<0)return {t:'لا يجمعهما نسب معروف',lca:null};const L={'2,2':'بنت عمه','2,3':'بنت ابن عمه','3,2':'بنت عم أبيه','3,3':'بنت ابن عم أبيه','2,4':'حفيدة ابن عمه','4,2':'بنت عم جده','4,4':'بنت ابن ابن عم جده','3,4':'حفيدة ابن عم أبيه','4,3':'بنت ابن عم جده'};
+ return {t:L[da+','+db]||'قرابة بعيدة',lca:A[da],da,db}}
+let aF='all';
+function renderArh(){const L=MARR(),BR4=['السليم','الزامل','المنصور','الروق'];const same=L.filter(m=>P.get(m.h).b===P.get(m.w).b).length;
+ $('#akpis').innerHTML=[[L.length,'زواجًا من داخل الأسرة'],[same,'داخل الفرع نفسه'],[L.length-same,'بين فرعين'],[L.filter(m=>kin(m.h,m.w).t==='بنت عمه').length,'زواج بنت العم']].map(([n,t])=>`<div class="kpi"><b>${ar(n)}</b><span>${t}</span></div>`).join('');
+ const mx={};L.forEach(m=>{const k=P.get(m.h).b+'|'+P.get(m.w).b;mx[k]=(mx[k]||0)+1});
+ $('#amat').innerHTML=`<table class="amat"><caption>فرع الزوج ← فرع الزوجة</caption><tr><th></th>${BR4.map(b=>`<th>${b}</th>`).join('')}</tr>${BR4.map(a=>`<tr><th>${a}</th>${BR4.map(b=>{const n=mx[a+'|'+b]||0;return `<td class="${a===b?'dg':''}${n?' n':''}">${n?ar(n):'·'}</td>`}).join('')}</tr>`).join('')}</table>`;
+ const F=[['all','الكل'],['same','داخل الفرع'],['cross','بين فرعين'],...BR4.map(b=>[b,b])];
+ $('#afilter').innerHTML=F.map(([k,t])=>`<button class="btn" data-f="${k}" aria-pressed="${aF===k}">${t}</button>`).join('');
+ $('#afilter').querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{aF=b.dataset.f;renderArh()});
+ const q=toks($('#aq').value||'');
+ const l=L.filter(m=>{const h=P.get(m.h),w=P.get(m.w);if(aF==='same'&&h.b!==w.b)return false;if(aF==='cross'&&h.b===w.b)return false;if(BR4.includes(aF)&&h.b!==aF&&w.b!==aF)return false;
+   if(q.length){const t=[...chain(h,6),...chain(w,6)].map(x=>x.cn).concat([strip(norm(h.b)),strip(norm(w.b))]);if(!q.every(k=>t.some(c=>c===k||c.startsWith(k))))return false}return true}).sort((a,b)=>P.get(b.h).g-P.get(a.h).g||nasab(P.get(a.h),3).localeCompare(nasab(P.get(b.h),3),'ar'));
+ $('#alist').innerHTML=l.map(m=>{const h=P.get(m.h),w=P.get(m.w),k=kin(m.h,m.w);return `<div class="ev arh"><div class="t">${pill(h)} <span class="amp">و</span> ${pill(w)}</div>
+  <div class="em">${esc(nasab(h,4))} ${h.b} · ${esc(nasab(w,4))} ${w.b}</div>
+  <div class="em"><b>${k.t}</b>${k.lca?` — يلتقيان عند ${esc(nasab(k.lca,3))}، ${k.da===k.db?`على بعد ${ar(k.da)} أجيال من كليهما`:`هو على بعد ${ar(k.da)} أجيال وهي ${ar(k.db)}`}`:''}</div>
+  <div class="em">${m.src.map(x=>x.u?`<a href="${esc(x.u)}" target="_blank" rel="noopener">${x.t} ↗</a>`:x.t).join(' · ')} · <button class="lnk" data-pair="${m.h},${m.w}">على الشجرة</button>${m.src.some(x=>x.t==='ربطتَه أنت')?` · <button class="lnk" data-del="${m.h},${m.w}">إلغاء الربط</button>`:''}</div></div>`}).join('')||'<p class="note">لا نتائج.</p>';
+ $('#alist').querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>show(+b.dataset.id));
+ $('#alist').querySelectorAll('[data-pair]').forEach(b=>b.onclick=()=>{const ids=b.dataset.pair.split(',').map(Number);tab('poster');whenV(()=>{clearOv();mark(ids,'pulse');fit(ids,.05)})});
+ $('#alist').querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{const [h,w]=b.dataset.del.split(',').map(Number);const o=ed[h]||{};o.wives=(o.wives||[]).filter(x=>x!==w);ed[h]=o;save();renderArh()});
+ // للمراجعة
+ const rv=Object.entries(GUIDE).filter(([h,g])=>g._wifec&&!MARR().some(m=>m.h===+h)&&P.has(+h));
+ $('#arev').style.display=rv.length?'':'none';$('#arev summary').textContent=`زوجات من الأسرة لم يُحسم تعيينهن (${ar(rv.length)}) — راجعها`;
+ $('#arevb').innerHTML=rv.map(([h,g])=>`<div class="ev"><div class="t">${pill(P.get(+h))}</div><div class="em">في الدليل: «${esc(g['اسم الزوجة'])}» — من هي؟</div><div class="chips">${g._wifec.filter(i=>P.has(i)).map(i=>`<button class="btn" data-ok="${h},${i}">${esc(nasab(P.get(i),4))}</button>`).join('')}</div></div>`).join('');
+ $('#arevb').querySelectorAll('[data-ok]').forEach(b=>b.onclick=()=>{const [h,w]=b.dataset.ok.split(',').map(Number);linkMarr(h,w)});
+}
+function linkMarr(h,w){const o=ed[h]||{};o.wives=[...new Set([...(o.wives||[]),w])];ed[h]=o;save();renderArh();typeof submitFix==='function'&&submitFix(h)}
+function pickBox(inp,box,sex,cb){let t=0;inp.oninput=()=>{clearTimeout(t);t=setTimeout(()=>{const k=toks(inp.value);if(!k.length){box.innerHTML='';cb(null);return}
+  const r=ALL.filter(p=>p.s===sex&&p.k!=='nasab'&&(p.cn===k[0]||p.cn.startsWith(k[0]))&&(()=>{let c=p;for(const t of k.slice(1)){c=c&&c.p!=null?P.get(c.p):null;if(!c||!(c.cn===t||c.cn.startsWith(t)))return false}return true})()).slice(0,8);
+  box.innerHTML=r.map(p=>`<button class="ri" data-pid="${p.id}"><span>${esc(nasab(p,5))}</span><small>${p.b}</small></button>`).join('')||'<span class="note">لا أحد بهذا الاسم</span>';
+  box.querySelectorAll('[data-pid]').forEach(b=>b.onclick=()=>{const p=P.get(+b.dataset.pid);inp.value=nasab(p,4);box.innerHTML='';cb(p.id)})},200)}}
+function initArh(){let H=null,W=null;const chk=()=>{$('#aok').disabled=!(H&&W)};pickBox($('#ah'),$('#ahs'),1,i=>{H=i;chk()});pickBox($('#aw'),$('#aws'),0,i=>{W=i;chk()});
+ $('#aok').onclick=()=>{if(!(H&&W))return;linkMarr(H,W);$('#amsg').textContent='رُبط ✓';$('#ah').value=$('#aw').value='';H=W=null;chk()};$('#aq').oninput=()=>renderArh()}
 function evRole(e,id){if(e.gid===id)return['زواجه',0];if(e.bid===id)return['زواجها',0];if(e.fid===id)return['زواج كريمته',0];if((e.gc||[]).includes(id))return['زواجه',1];if((e.bc||[]).includes(id))return['زواجها',1];if((e.fc||[]).includes(id))return['زواج كريمته',1];return null}
 function evDate(e){return `${esc(e.h)} هـ${e.g?` <span class="note">(${e.approx?'نحو ':''}${new Date(e.g).toLocaleDateString('ar-SA-u-ca-gregory',{year:'numeric',month:'long',day:'numeric'})} م)</span>`:''}`}
 function who(nm,i,c){return i!=null&&P.has(i)?pill(P.get(i)):esc(nm)+((c||[]).length?'<span class="maybe">محتمل</span>':'')}
@@ -656,7 +714,7 @@ function renderCal(){const yrs=[...new Set(EV.map(e=>(e.h.match(/(\d{4})/)||[])[
  let out='',last='';l.forEach(e=>{const y=(e.h.match(/(\d{4})/)||[])[1]||'';if(y!==last){out+=`<h3 class="yh">${ar(+y).replace(/٬/g,'')}هـ</h3>`;last=y}out+=evCard(e,null)});
  $('#clist').innerHTML=out||'<p class="note">لا مناسبات بهذا التصفية.</p>';
  $('#clist').querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>{const i=+b.dataset.id;show(i);whenV(()=>{clearOv('sel');mark([i],'sel')})})}
-function start(data){$('#lock').classList.add('off');GUIDE=data.guide||{};for(const [h,g] of Object.entries(GUIDE))if(g._wife!=null)(HUS[g._wife]=HUS[g._wife]||[]).push(+h);UNM=data.unmatched||[];EV=data.events||[];const rows=data.rows;rows.forEach(addPerson);
+function start(data){$('#lock').classList.add('off');GUIDE=data.guide||{};for(const [h,g] of Object.entries(GUIDE))if(g._wife!=null)(HUS[g._wife]=HUS[g._wife]||[]).push(+h);UNM=data.unmatched||[];EV=data.events||[];setTimeout(initArh,0);const rows=data.rows;rows.forEach(addPerson);
  for(const [id,o] of Object.entries(ed))if(o.local&&!P.has(+id))addPerson([+id,o.n,o.s,o.p,'normal',-1,-1,'',0,0]);
  link();stats();expand4();houses();review();
  initViewer();
