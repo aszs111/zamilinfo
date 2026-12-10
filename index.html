@@ -305,25 +305,26 @@ const NTH=[],NM='poster',NT={ok:false,paint(){},fit(){},draw(){}};
 
 /* ---------- العدسة المكبرة ---------- */
 function initLoupe(){const st=$('.stage'),lp=document.createElement('div');lp.className='loupe';lp.innerHTML='<div class="lin"></div><div class="lname"></div><button type="button" class="lx" aria-label="إغلاق العدسة">×</button><div class="lhint">المس للتكبير هنا</div>';st.appendChild(lp);
- const SZ=()=>Math.round(Math.min(340,Math.max(240,st.clientWidth*.66)));const MAG=4.2;let LV=null,tm=0,on=false,pin=false,sp=null,pid=null,cur=null;
- const mk=()=>{if(LV)return;LV=OpenSeadragon({element:lp.firstChild,tileSources:V.world.getItemAt(0).source,showNavigationControl:false,mouseNavEnabled:false,animationTime:0,blendTime:0,immediateRender:true,maxZoomPixelRatio:5,visibilityRatio:0,minZoomImageRatio:0,constrainDuringPan:false})};
+ const SZ=()=>Math.round(Math.min(340,Math.max(240,st.clientWidth*.66)));const MAG=4.2;let LV=null,tm=0,on=false,pin=false,sp=null,pid=null,cur=null,ld=null;
+ const mk=()=>{if(LV)return;LV=OpenSeadragon({element:lp.firstChild,tileSources:V.world.getItemAt(0).source,showNavigationControl:false,mouseNavEnabled:false,animationTime:0,blendTime:0,immediateRender:true,maxZoomPixelRatio:1.6,maxImageCacheCount:24,imageLoaderLimit:2,visibilityRatio:0,minZoomImageRatio:0,constrainDuringPan:false})};
  const rel=e=>{const r=st.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top]};
- const zl=z=>Math.min(V.viewport.getZoom()*(st.clientWidth/z)*MAG,V.viewport.getMaxZoom()*(st.clientWidth/z)*1.6);
+ const zl=z=>Math.min(V.viewport.getZoom()*(st.clientWidth/z)*MAG,(IW/z)*1.15);
  function place(x,y){const z=SZ();lp.style.width=lp.style.height=z+'px';let lx=x-z/2,ly=y-z-46;if(ly<4)ly=Math.min(y+46,st.clientHeight-z-4);lx=Math.max(4,Math.min(st.clientWidth-z-4,lx));ly=Math.max(4,ly);lp.style.left=lx+'px';lp.style.top=ly+'px'}
  function look(vp){cur=vp;const z=SZ(),go=()=>{LV.viewport.zoomTo(zl(z),null,true);LV.viewport.panTo(vp,true)};if(LV.world.getItemCount())go();else LV.addOnceHandler('open',go)}
- function upd(x,y){place(x,y);if(!LV)return;look(V.viewport.pointFromPixel(new OpenSeadragon.Point(x,y)));
+ let rq=0,nx=0,ny=0;function upd(x,y){nx=x;ny=y;if(!rq)rq=requestAnimationFrame(()=>{rq=0;upd0(nx,ny)})}
+ function upd0(x,y){place(x,y);if(!LV)return;look(V.viewport.pointFromPixel(new OpenSeadragon.Point(x,y)));
   const p=hitAt(new OpenSeadragon.Point(x,y));lp.querySelector('.lname').textContent=p?nasab(p,3):'';lp.querySelector('.lname').style.display=p?'':'none'}
- function show(x,y){on=true;pin=false;mk();V.setMouseNavEnabled(false);lp.classList.add('on');lp.classList.remove('pin');upd(x,y);navigator.vibrate&&navigator.vibrate(15)}
- function hide(){clearTimeout(tm);on=false;pin=false;lp.classList.remove('on','pin');V.setMouseNavEnabled(true)}
+ function show(x,y){on=true;pin=false;mk();V.setMouseNavEnabled(false);lp.classList.add('on');lp.classList.remove('pin');upd0(x,y);navigator.vibrate&&navigator.vibrate(15)}
+ function hide(){clearTimeout(tm);on=false;pin=false;ld=null;lp.classList.remove('on','pin');V.setMouseNavEnabled(true);if(LV){try{LV.destroy()}catch(e){}LV=null;lp.firstChild.innerHTML=''}}
  function release(){on=false;pin=true;lp.classList.add('pin');setTimeout(()=>V.setMouseNavEnabled(true),50)}
  function openIt(){if(!cur)return;const z=SZ(),f=zl(z)*z/st.clientWidth;hide();V.viewport.zoomTo(Math.min(f,V.viewport.getMaxZoom()));V.viewport.panTo(cur)}
  const cap={capture:true};
  st.addEventListener('pointerdown',e=>{if(e.target.closest('.ctrls,.pickbar,.tip,.loupe'))return;if(e.isPrimary===false){clearTimeout(tm);return}sp=rel(e);pid=e.pointerId;clearTimeout(tm);tm=setTimeout(()=>show(...sp),450)},cap);
  st.addEventListener('pointermove',e=>{if(e.pointerId!==pid)return;const q=rel(e);if(on){e.stopPropagation();e.preventDefault();upd(...q);return}if(sp&&Math.hypot(q[0]-sp[0],q[1]-sp[1])>9)clearTimeout(tm)},cap);
  const end=e=>{if(e.pointerId!==pid)return;clearTimeout(tm);pid=null;if(on){e.stopPropagation();e.preventDefault();release();const blk=ev=>{ev.stopPropagation();ev.preventDefault()};st.addEventListener('click',blk,{capture:true,once:true});setTimeout(()=>st.removeEventListener('click',blk,{capture:true}),400)}sp=null};
- st.addEventListener('pointerup',end,cap);st.addEventListener('pointercancel',end,cap);
+ st.addEventListener('pointerup',end,cap);window.addEventListener('blur',()=>{if(on)release()});document.addEventListener('visibilitychange',()=>{if(document.hidden)hide()});st.addEventListener('pointercancel',end,cap);
  // العدسة الثابتة: سحبها يحركها، ولمسها يفتح الجزء المكبر، و× يغلقها
- let ld=null;lp.addEventListener('pointerdown',e=>{if(!pin)return;e.stopPropagation();if(e.target.closest('.lx'))return;lp.setPointerCapture(e.pointerId);const r=lp.getBoundingClientRect(),q=rel(e);ld={q,ox:q[0]-(r.left-st.getBoundingClientRect().left+r.width/2),oy:q[1]-(r.top-st.getBoundingClientRect().top+r.height+46),moved:false}});
+ ld=null;lp.addEventListener('pointerdown',e=>{if(!pin)return;e.stopPropagation();if(e.target.closest('.lx'))return;lp.setPointerCapture(e.pointerId);const r=lp.getBoundingClientRect(),q=rel(e);ld={q,ox:q[0]-(r.left-st.getBoundingClientRect().left+r.width/2),oy:q[1]-(r.top-st.getBoundingClientRect().top+r.height+46),moved:false}});
  lp.addEventListener('pointermove',e=>{if(!ld)return;e.stopPropagation();const q=rel(e);if(Math.hypot(q[0]-ld.q[0],q[1]-ld.q[1])>8)ld.moved=true;if(ld.moved)upd(q[0]-ld.ox,q[1]-ld.oy)});
  lp.addEventListener('pointerup',e=>{if(!ld)return;e.stopPropagation();const m=ld.moved;ld=null;if(!m)openIt()});
  lp.querySelector('.lx').addEventListener('click',e=>{e.stopPropagation();hide()});
@@ -344,7 +345,7 @@ function hitAt(pos){const vp=V.viewport.pointFromPixel(pos);const ix=vp.x,iy=vp.
  for(const p of ALL){if(p.x<0)continue;const dx=(ix-p.x)/(p.w/2||.006),dy=(iy-p.y)/(p.h/2||.0022);const d=dx*dx+dy*dy;if(d<1.15&&d<bd){bd=d;best=p}}return best}
 function initViewer(){if(typeof OpenSeadragon==='undefined'){$('#loading').textContent='تعذّر تحميل عارض اللوحة.';return}
  V=OpenSeadragon({element:$('#osd'),tileSources:{Image:{xmlns:'http://schemas.microsoft.com/deepzoom/2008',Url:'tree_files/',Format:'jpg',Overlap:'0',TileSize:'1024',Size:{Width:String(IW),Height:String(IH)}}},
-  showNavigationControl:false,maxZoomPixelRatio:2.2,visibilityRatio:.6,minZoomLevel:.6,animationTime:.8,gestureSettingsMouse:{clickToZoom:false,dblClickToZoom:true},gestureSettingsTouch:{clickToZoom:false,dblClickToZoom:true,flickEnabled:true,pinchRotate:false}});
+  showNavigationControl:false,maxImageCacheCount:60,imageLoaderLimit:4,maxZoomPixelRatio:2.2,visibilityRatio:.6,minZoomLevel:.6,animationTime:.8,gestureSettingsMouse:{clickToZoom:false,dblClickToZoom:true},gestureSettingsTouch:{clickToZoom:false,dblClickToZoom:true,flickEnabled:true,pinchRotate:false}});
  V.addOnceHandler('tile-loaded',()=>$('#loading').remove());initLoupe();
  V.addHandler('canvas-click',e=>{if(!e.quick)return;const p=hitAt(e.position);if(!p)return;e.preventDefaultAction=true;if(picking){if(!p.s){$('#picktxt').textContent='الأب لا بد أن يكون ذكرًا. المس ورقة صفراء.';return}const c=picking;endPick();setFather(c,p.id);show(c);return}show(p.id)});
  const tip=$('#tip');new OpenSeadragon.MouseTracker({element:V.canvas,moveHandler:e=>{if(V.viewport.getZoom()<2.5){tip.style.display='none';V.canvas.style.cursor='';return}const p=hitAt(e.position);if(p){tip.textContent=nasab(p,3);tip.style.display='block';tip.style.left=Math.min(e.position.x+14,V.container.clientWidth-tip.offsetWidth-4)+'px';tip.style.top=(e.position.y+18)+'px';V.canvas.style.cursor='pointer'}else{tip.style.display='none';V.canvas.style.cursor=''}}});
