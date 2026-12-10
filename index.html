@@ -235,7 +235,9 @@ details.sg{border-top:1px solid var(--line);padding:4px 0}details.sg summary{cur
 .wtgl{background:none;border:0;color:#e9f3d6;font:inherit;font-size:16px;padding:2px 0;opacity:.85;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
 .stage{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .loupe{position:absolute;z-index:6;width:190px;height:190px;border-radius:50%;overflow:hidden;border:4px solid #fff;box-shadow:0 8px 28px rgba(0,0,0,.45),inset 0 0 0 1px rgba(0,0,0,.2);background:#2a6fb0;display:none;pointer-events:none}
-.loupe.on{display:block}.loupe .lin{position:absolute;inset:0}
+.loupe.on{display:block}.loupe.pin{pointer-events:auto;cursor:zoom-in;touch-action:none}
+.loupe .lx{position:absolute;top:4%;left:50%;margin-left:-20px;width:40px;height:40px;border-radius:50%;border:0;background:rgba(20,40,20,.85);color:#fff;font-size:26px;line-height:1;display:none;z-index:2}.loupe.pin .lx{display:block}
+.loupe .lhint{position:absolute;top:calc(4% + 46px);left:50%;transform:translateX(-50%);background:rgba(255,255,255,.88);color:#1e3a1e;font-size:14px;padding:0 9px;border-radius:9px;display:none;white-space:nowrap}.loupe.pin .lhint{display:block}.loupe .lin{position:absolute;inset:0}
 .loupe .lname{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);background:rgba(20,40,20,.82);color:#fff;font-size:15px;padding:1px 10px;border-radius:10px;white-space:nowrap;max-width:92%;overflow:hidden;text-overflow:ellipsis}
 .zlinks{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 12px}.zlinks a{text-decoration:none;color:inherit}
 .tabs{overflow-x:auto;scrollbar-width:none}.tabs button{flex:0 0 auto}@media(max-width:480px){.tabs{gap:0}.tabs button{font-size:17px;padding-inline:7px}}
@@ -302,23 +304,32 @@ const desc=id=>{const out=[];const st=[...(KIDS.get(id)||[])];while(st.length){c
 const NTH=[],NM='poster',NT={ok:false,paint(){},fit(){},draw(){}};
 
 /* ---------- العدسة المكبرة ---------- */
-function initLoupe(){const st=$('.stage'),lp=document.createElement('div');lp.className='loupe';lp.innerHTML='<div class="lin"></div><div class="lname"></div>';st.appendChild(lp);
- const SZ=()=>Math.min(230,Math.max(170,st.clientWidth*.42));let LV=null,tm=0,on=false,sp=null,pid=null;
- const mk=()=>{if(LV)return;LV=OpenSeadragon({element:lp.firstChild,tileSources:V.world.getItemAt(0).source,showNavigationControl:false,mouseNavEnabled:false,animationTime:0,blendTime:0,immediateRender:true,maxZoomPixelRatio:4,visibilityRatio:0,minZoomImageRatio:0,constrainDuringPan:false,wrapHorizontal:false})};
+function initLoupe(){const st=$('.stage'),lp=document.createElement('div');lp.className='loupe';lp.innerHTML='<div class="lin"></div><div class="lname"></div><button type="button" class="lx" aria-label="إغلاق العدسة">×</button><div class="lhint">المس للتكبير هنا</div>';st.appendChild(lp);
+ const SZ=()=>Math.round(Math.min(340,Math.max(240,st.clientWidth*.66)));const MAG=4.2;let LV=null,tm=0,on=false,pin=false,sp=null,pid=null,cur=null;
+ const mk=()=>{if(LV)return;LV=OpenSeadragon({element:lp.firstChild,tileSources:V.world.getItemAt(0).source,showNavigationControl:false,mouseNavEnabled:false,animationTime:0,blendTime:0,immediateRender:true,maxZoomPixelRatio:5,visibilityRatio:0,minZoomImageRatio:0,constrainDuringPan:false})};
  const rel=e=>{const r=st.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top]};
- function upd(x,y){const z=SZ();lp.style.width=lp.style.height=z+'px';let lx=x-z/2,ly=y-z-40;if(ly<4)ly=Math.min(y+40,st.clientHeight-z-4);lx=Math.max(4,Math.min(st.clientWidth-z-4,lx));lp.style.left=lx+'px';lp.style.top=ly+'px';
-  if(!LV)return;const vp=V.viewport.pointFromPixel(new OpenSeadragon.Point(x,y));const zm=Math.min(V.viewport.getZoom()*(st.clientWidth/z)*3.6,V.viewport.getMaxZoom()*(st.clientWidth/z)*1.4);
-  if(LV.world.getItemCount()){LV.viewport.zoomTo(zm,null,true);LV.viewport.panTo(vp,true)}else LV.addOnceHandler('open',()=>{LV.viewport.zoomTo(zm,null,true);LV.viewport.panTo(vp,true)});
-  const p=hitAt(new OpenSeadragon.Point(x,y));lp.lastChild.textContent=p?nasab(p,3):'';lp.lastChild.style.display=p?'':'none'}
- function show(x,y){on=true;mk();V.setMouseNavEnabled(false);lp.classList.add('on');upd(x,y);navigator.vibrate&&navigator.vibrate(15)}
- function hide(){clearTimeout(tm);if(!on)return;on=false;lp.classList.remove('on');setTimeout(()=>V.setMouseNavEnabled(true),50)}
+ const zl=z=>Math.min(V.viewport.getZoom()*(st.clientWidth/z)*MAG,V.viewport.getMaxZoom()*(st.clientWidth/z)*1.6);
+ function place(x,y){const z=SZ();lp.style.width=lp.style.height=z+'px';let lx=x-z/2,ly=y-z-46;if(ly<4)ly=Math.min(y+46,st.clientHeight-z-4);lx=Math.max(4,Math.min(st.clientWidth-z-4,lx));ly=Math.max(4,ly);lp.style.left=lx+'px';lp.style.top=ly+'px'}
+ function look(vp){cur=vp;const z=SZ(),go=()=>{LV.viewport.zoomTo(zl(z),null,true);LV.viewport.panTo(vp,true)};if(LV.world.getItemCount())go();else LV.addOnceHandler('open',go)}
+ function upd(x,y){place(x,y);if(!LV)return;look(V.viewport.pointFromPixel(new OpenSeadragon.Point(x,y)));
+  const p=hitAt(new OpenSeadragon.Point(x,y));lp.querySelector('.lname').textContent=p?nasab(p,3):'';lp.querySelector('.lname').style.display=p?'':'none'}
+ function show(x,y){on=true;pin=false;mk();V.setMouseNavEnabled(false);lp.classList.add('on');lp.classList.remove('pin');upd(x,y);navigator.vibrate&&navigator.vibrate(15)}
+ function hide(){clearTimeout(tm);on=false;pin=false;lp.classList.remove('on','pin');V.setMouseNavEnabled(true)}
+ function release(){on=false;pin=true;lp.classList.add('pin');setTimeout(()=>V.setMouseNavEnabled(true),50)}
+ function openIt(){if(!cur)return;const z=SZ(),f=zl(z)*z/st.clientWidth;hide();V.viewport.zoomTo(Math.min(f,V.viewport.getMaxZoom()));V.viewport.panTo(cur)}
  const cap={capture:true};
- st.addEventListener('pointerdown',e=>{if(e.target.closest('.ctrls,.pickbar,.tip'))return;if(e.isPrimary===false){clearTimeout(tm);return}sp=rel(e);pid=e.pointerId;clearTimeout(tm);tm=setTimeout(()=>show(...sp),480)},cap);
+ st.addEventListener('pointerdown',e=>{if(e.target.closest('.ctrls,.pickbar,.tip,.loupe'))return;if(e.isPrimary===false){clearTimeout(tm);return}sp=rel(e);pid=e.pointerId;clearTimeout(tm);tm=setTimeout(()=>show(...sp),450)},cap);
  st.addEventListener('pointermove',e=>{if(e.pointerId!==pid)return;const q=rel(e);if(on){e.stopPropagation();e.preventDefault();upd(...q);return}if(sp&&Math.hypot(q[0]-sp[0],q[1]-sp[1])>9)clearTimeout(tm)},cap);
- const end=e=>{if(e.pointerId!==pid)return;clearTimeout(tm);if(on){e.stopPropagation();e.preventDefault();hide();const blk=ev=>{ev.stopPropagation();ev.preventDefault()};st.addEventListener('click',blk,{capture:true,once:true});setTimeout(()=>st.removeEventListener('click',blk,{capture:true}),400)}sp=null};
+ const end=e=>{if(e.pointerId!==pid)return;clearTimeout(tm);pid=null;if(on){e.stopPropagation();e.preventDefault();release();const blk=ev=>{ev.stopPropagation();ev.preventDefault()};st.addEventListener('click',blk,{capture:true,once:true});setTimeout(()=>st.removeEventListener('click',blk,{capture:true}),400)}sp=null};
  st.addEventListener('pointerup',end,cap);st.addEventListener('pointercancel',end,cap);
- st.addEventListener('touchstart',e=>{if(e.touches.length>1){clearTimeout(tm);hide()}},{passive:true,capture:true});
- st.addEventListener('touchmove',e=>{if(on)e.preventDefault()},{passive:false,capture:true});
+ // العدسة الثابتة: سحبها يحركها، ولمسها يفتح الجزء المكبر، و× يغلقها
+ let ld=null;lp.addEventListener('pointerdown',e=>{if(!pin)return;e.stopPropagation();if(e.target.closest('.lx'))return;lp.setPointerCapture(e.pointerId);const r=lp.getBoundingClientRect(),q=rel(e);ld={q,ox:q[0]-(r.left-st.getBoundingClientRect().left+r.width/2),oy:q[1]-(r.top-st.getBoundingClientRect().top+r.height+46),moved:false}});
+ lp.addEventListener('pointermove',e=>{if(!ld)return;e.stopPropagation();const q=rel(e);if(Math.hypot(q[0]-ld.q[0],q[1]-ld.q[1])>8)ld.moved=true;if(ld.moved)upd(q[0]-ld.ox,q[1]-ld.oy)});
+ lp.addEventListener('pointerup',e=>{if(!ld)return;e.stopPropagation();const m=ld.moved;ld=null;if(!m)openIt()});
+ lp.querySelector('.lx').addEventListener('click',e=>{e.stopPropagation();hide()});
+ V.addHandler('canvas-drag',()=>{if(pin)hide()});V.addHandler('canvas-scroll',()=>{if(pin)hide()});V.addHandler('canvas-pinch',()=>{if(pin)hide()});
+ st.addEventListener('touchstart',e=>{if(e.touches.length>1&&on){clearTimeout(tm);hide()}},{passive:true,capture:true});
+ st.addEventListener('touchmove',e=>{if(on||ld)e.preventDefault()},{passive:false,capture:true});
  st.addEventListener('contextmenu',e=>e.preventDefault())}
 /* ---------- interactive poster ---------- */
 let V=null;const overlays=[];
